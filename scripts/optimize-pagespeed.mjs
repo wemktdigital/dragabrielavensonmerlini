@@ -107,6 +107,7 @@ const CRITICAL_CSS = `<style id="we-critical">
 .elementor-element-35c96c85::before{z-index:1}
 .elementor-element-35c96c85>.e-con-inner{position:relative;z-index:2}
 .elementor-location-single>.e-con.e-parent~.e-con.e-parent{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.we-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>`;
 
 const HERO_IMG = `<picture class="we-lcp-picture"><source media="(min-width: 768px)" srcset="${HERO_DESKTOP}" type="image/webp"><img class="we-lcp" alt="" src="${HERO_MOBILE}" fetchpriority="high" decoding="sync"></picture>`;
@@ -238,9 +239,9 @@ function optimizeHtml(html, file) {
   });
   html = html.replace(/(<iframe\b[^>]*?)\s+src=(['"])(https?:\/\/maps\.google\.com\/[^'"]+)\2/gi, '$1 data-we-map=$2$3$2');
   html = html.replace(/<div\b[^>]*elementor-loop-container[^>]*>/gi, (tag) => tag.replace(/\srole=(['"])list\1/i, ""));
-  html = html.replace(/<a\b[^>]*e-lottie__container__link[^>]*>/gi, (tag) => {
-    if (/aria-label=/i.test(tag) || !/whatsapp/i.test(tag)) return tag;
-    return tag.replace(/>$/, ' aria-label="WhatsApp">');
+  html = html.replace(/<a\b[^>]*\be-lottie__container__link\b[^>]*>/gi, (tag) => {
+    if (/aria-label=/i.test(tag)) return tag;
+    return tag.replace(/>$/, ' aria-label="WhatsApp"><span class="we-sr">WhatsApp</span>');
   });
   html = delayScripts(html, thanks);
   const headBits = `${hasHero ? PRELOAD + "\n" : ""}${CRITICAL_CSS}\n${fonts ? `<style id="we-fonts">${fonts}</style>\n` : ""}`;
