@@ -237,6 +237,11 @@ function optimizeHtml(html, file) {
     return next;
   });
   html = html.replace(/(<iframe\b[^>]*?)\s+src=(['"])(https?:\/\/maps\.google\.com\/[^'"]+)\2/gi, '$1 data-we-map=$2$3$2');
+  html = html.replace(/<div\b[^>]*elementor-loop-container[^>]*>/gi, (tag) => tag.replace(/\srole=(['"])list\1/i, ""));
+  html = html.replace(/<a\b[^>]*e-lottie__container__link[^>]*>/gi, (tag) => {
+    if (/aria-label=/i.test(tag) || !/whatsapp/i.test(tag)) return tag;
+    return tag.replace(/>$/, ' aria-label="WhatsApp">');
+  });
   html = delayScripts(html, thanks);
   const headBits = `${hasHero ? PRELOAD + "\n" : ""}${CRITICAL_CSS}\n${fonts ? `<style id="we-fonts">${fonts}</style>\n` : ""}`;
   if (/<meta name=["']viewport["'][^>]*>/i.test(html)) {
