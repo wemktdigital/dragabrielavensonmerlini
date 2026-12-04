@@ -25,10 +25,6 @@ BROWSER_UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 )
-TRUSTINDEX_CSS = (
-    '<link rel="stylesheet" id="trustindex-widget-css" '
-    'href="/wp-content/uploads/trustindex-google-widget.css" media="all" />'
-)
 SUSPICIOUS = re.compile(
     r"eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k|"
     r"base64_decode|gzinflate|str_rot13|coinhive|cryptonight|"
@@ -268,9 +264,16 @@ def rewrite_html(html: str) -> str:
         "",
         html,
     )
+    # O widget do Google neste espelho e o do Dr. Claudio Sorrilha, nao da Dra. Gabriela.
     html = re.sub(
-        r'<pre class="ti-widget">([\s\S]*?)</pre>\s*<pre class="ti-hidden-markup"[^>]*>[\s\S]*?</pre>',
-        r'<div class="ti-widget-slot">\1</div>',
+        r'<pre class="ti-widget"[^>]*>[\s\S]*?</pre>',
+        "",
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r'<pre class="ti-hidden-markup"[^>]*>[\s\S]*?</pre>',
+        "",
         html,
         count=1,
     )
@@ -287,8 +290,12 @@ def rewrite_html(html: str) -> str:
         count=1,
     )
     html = fix_star_alts(html)
-    if "ti-widget" in html and not re.search(r"<link\b[^>]*trustindex-google-widget\.css", html):
-        html = html.replace("</head>", TRUSTINDEX_CSS + "\n</head>", 1)
+    html = re.sub(
+        r'\s*<link rel="stylesheet" id="trustindex-widget-css"[^>]*>\s*',
+        "\n",
+        html,
+        count=1,
+    )
     return restore_public_urls(html)
 
 
